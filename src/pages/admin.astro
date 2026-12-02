@@ -1,0 +1,683 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="관리자 — Jowon.log"
+  description="블로그 소유자 전용 새 카드(포스트) 작성 및 발행 페이지입니다."
+  noindex={true}
+>
+  <section class="max-w-3xl mx-auto">
+    <div class="mb-8 flex items-center justify-between gap-4">
+      <div>
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">
+          Admin Mode
+        </span>
+        <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-50">
+          새 카드 추가하기
+        </h1>
+        <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+          저장소 소유자(<code>swkim777/web-blog2</code>) 본인 인증 후 새 포스트 카드를 발행할 수 있습니다.
+        </p>
+      </div>
+
+      <a
+        href={withBase('/')}
+        class="shrink-0 px-3.5 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+      >
+        ← 블로그로
+      </a>
+    </div>
+
+    <!-- 1. 본인 인증 패널 -->
+    <div
+      id="auth-panel"
+      class="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-6 shadow-xs"
+    >
+      <h2 class="text-lg font-bold text-stone-900 dark:text-stone-50">
+        소유자 인증 (GitHub Personal Access Token)
+      </h2>
+      <p class="mt-1.5 text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+        본인만 카드를 등록할 수 있도록 GitHub 저장소 쓰기 권한이 있는 토큰으로 인증합니다. 토큰은 서버로 전송되지 않고 브라우저에만 보관됩니다.
+      </p>
+
+      <form id="auth-form" class="mt-5 space-y-4">
+        <div>
+          <label for="gh-token" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            GitHub Token (PAT)
+          </label>
+          <input
+            id="gh-token"
+            type="password"
+            required
+            placeholder="github_pat_... 또는 ghp_..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-400 cursor-pointer select-none">
+          <input id="remember-token" type="checkbox" class="rounded border-stone-300 dark:border-stone-700" checked />
+          이 브라우저에 토큰 기억하기 (개인 기기에서만 권장)
+        </label>
+
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300"></div>
+
+        <button
+          id="auth-submit-btn"
+          type="submit"
+          class="px-5 py-2.5 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+        >
+          본인 인증하기
+        </button>
+      </form>
+
+      <details class="mt-5 pt-4 border-t border-stone-200 dark:border-stone-800 text-xs text-stone-500 dark:text-stone-400">
+        <summary class="cursor-pointer font-medium text-stone-700 dark:text-stone-300 hover:underline">
+          GitHub 토큰 발급 방법 보기
+        </summary>
+        <ol class="mt-2 list-decimal pl-5 space-y-1.5 leading-relaxed">
+          <li>GitHub <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>로 이동합니다.</li>
+          <li><strong>Repository access</strong>에서 <code>Only select repositories</code> → <code>web-blog2</code>를 선택합니다.</li>
+          <li><strong>Permissions → Repository permissions → Contents</strong>를 <code>Read and write</code>로 설정 후 발급합니다.</li>
+        </ol>
+      </details>
+    </div>
+
+    <!-- 2. 인증 완료 배너 & 카드 작성 폼 (인증 후 표시) -->
+    <div id="editor-panel" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900">
+        <div class="flex items-center gap-3">
+          <img id="gh-avatar" src="" alt="프로필" class="w-8 h-8 rounded-full hidden" />
+          <div class="text-sm">
+            <span class="font-semibold text-emerald-900 dark:text-emerald-200" id="gh-username">인증됨</span>
+            <span class="text-xs text-emerald-700 dark:text-emerald-400 ml-1.5">· swkim777/web-blog2 쓰기 권한 확인</span>
+          </div>
+        </div>
+        <button
+          id="logout-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-stone-900 border border-emerald-200 dark:border-emerald-800 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+        >
+          로그아웃
+        </button>
+      </div>
+
+      <form
+        id="post-form"
+        class="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-6 shadow-xs space-y-5"
+      >
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="post-title" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              제목 <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="post-title"
+              type="text"
+              required
+              placeholder="예: 경주 황리단길의 고즈넉한 오후"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div>
+            <label for="post-slug" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              URL 슬러그 (영문 파일명) <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="post-slug"
+              type="text"
+              required
+              pattern="[a-z0-9-]+"
+              placeholder="예: gyeongju-autumn-walk"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+            <p class="mt-1 text-xs text-stone-400">영문 소문자, 숫자, 하이픈(-)만 입력</p>
+          </div>
+
+          <div>
+            <label for="post-category" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              카테고리 <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="post-category"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            >
+              <option value="여행">여행</option>
+              <option value="일상">일상</option>
+              <option value="에세이">에세이</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="post-date" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              작성일 <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="post-date"
+              type="date"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div>
+            <label for="post-tags" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              태그 (쉼표로 구분)
+            </label>
+            <input
+              id="post-tags"
+              type="text"
+              placeholder="예: 경주, 여행, 사진기록"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="post-description" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+              카드 한 줄 요약 <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="post-description"
+              type="text"
+              required
+              placeholder="카드 목록과 검색 결과에 표시될 짧은 설명을 입력하세요."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+        </div>
+
+        <!-- 대표 이미지 선택/업로드 -->
+        <div class="pt-2 border-t border-stone-200 dark:border-stone-800 space-y-3">
+          <span class="block text-sm font-medium text-stone-700 dark:text-stone-300">
+            대표 이미지 (카드 썸네일)
+          </span>
+
+          <div class="flex flex-wrap gap-4 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="cover-mode" value="upload" checked class="accent-amber-600" />
+              새 이미지 파일 업로드
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="cover-mode" value="preset" class="accent-amber-600" />
+              기본 커버 이미지 사용
+            </label>
+          </div>
+
+          <div id="cover-upload-box" class="space-y-3">
+            <input
+              id="cover-file"
+              type="file"
+              accept="image/*"
+              class="block w-full text-xs text-stone-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-stone-100 file:text-stone-700 hover:file:bg-stone-200 dark:file:bg-stone-800 dark:file:text-stone-200 cursor-pointer"
+            />
+            <img id="cover-preview" src="" alt="업로드 미리보기" class="hidden max-h-48 rounded-xl border border-stone-200 dark:border-stone-800 object-cover" />
+          </div>
+
+          <div id="cover-preset-box" class="hidden">
+            <select
+              id="cover-preset"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100"
+            >
+              <option value="jeju-autumn.svg">여행 — 노을빛 바다 (jeju-autumn.svg)</option>
+              <option value="morning-coffee.svg">일상 — 모닝 커피 (morning-coffee.svg)</option>
+              <option value="slow-records.svg">에세이 — 차분한 기록 (slow-records.svg)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="post-cover-alt" class="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">
+              이미지 대체 텍스트 (Alt)
+            </label>
+            <input
+              id="post-cover-alt"
+              type="text"
+              placeholder="예: 경주 대릉원의 가을 나무 풍경"
+              class="w-full px-3.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100"
+            />
+          </div>
+        </div>
+
+        <!-- 본문 작성 및 미리보기 -->
+        <div class="pt-2 border-t border-stone-200 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-2">
+            <label for="post-body" class="text-sm font-medium text-stone-700 dark:text-stone-300">
+              본문 (Markdown) <span class="text-red-500">*</span>
+            </label>
+            <div class="flex gap-1 bg-stone-100 dark:bg-stone-800 p-0.5 rounded-lg text-xs">
+              <button
+                type="button"
+                id="tab-write"
+                class="px-2.5 py-1 rounded-md bg-white dark:bg-stone-700 font-semibold text-stone-900 dark:text-stone-100 shadow-2xs cursor-pointer"
+              >
+                작성
+              </button>
+              <button
+                type="button"
+                id="tab-preview"
+                class="px-2.5 py-1 rounded-md text-stone-500 dark:text-stone-400 cursor-pointer"
+              >
+                미리보기
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="post-body"
+            rows="12"
+            required
+            placeholder="오늘의 이야기와 감상을 마크다운 형식으로 작성해 보세요.&#10;&#10;## 소제목&#10;본문 내용..."
+            class="w-full px-3.5 py-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"
+          ></textarea>
+
+          <div
+            id="body-preview"
+            class="hidden min-h-[260px] p-4 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 prose-blog text-sm"
+          ></div>
+        </div>
+
+        <!-- 상태 메시지 -->
+        <div id="publish-status" class="hidden p-4 rounded-xl text-sm"></div>
+
+        <!-- 액션 버튼 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button
+            id="download-md-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+          >
+            .md 파일로 로컬 다운로드
+          </button>
+
+          <button
+            id="publish-btn"
+            type="submit"
+            class="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+          >
+            GitHub에 카드 발행하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const REPO_OWNER = 'swkim777';
+      const REPO_NAME = 'web-blog2';
+      const STORAGE_KEY = 'jowon_blog_gh_token';
+
+      const authPanel = document.getElementById('auth-panel');
+      const editorPanel = document.getElementById('editor-panel');
+      const authForm = document.getElementById('auth-form');
+      const tokenInput = document.getElementById('gh-token');
+      const rememberCheck = document.getElementById('remember-token');
+      const authError = document.getElementById('auth-error');
+      const authSubmitBtn = document.getElementById('auth-submit-btn');
+      const logoutBtn = document.getElementById('logout-btn');
+      const ghUsername = document.getElementById('gh-username');
+      const ghAvatar = document.getElementById('gh-avatar');
+
+      const postForm = document.getElementById('post-form');
+      const titleEl = document.getElementById('post-title');
+      const slugEl = document.getElementById('post-slug');
+      const categoryEl = document.getElementById('post-category');
+      const dateEl = document.getElementById('post-date');
+      const tagsEl = document.getElementById('post-tags');
+      const descEl = document.getElementById('post-description');
+      const coverAltEl = document.getElementById('post-cover-alt');
+      const bodyEl = document.getElementById('post-body');
+      const publishBtn = document.getElementById('publish-btn');
+      const downloadBtn = document.getElementById('download-md-btn');
+      const publishStatus = document.getElementById('publish-status');
+
+      const coverFileEl = document.getElementById('cover-file');
+      const coverPreviewEl = document.getElementById('cover-preview');
+      const coverUploadBox = document.getElementById('cover-upload-box');
+      const coverPresetBox = document.getElementById('cover-preset-box');
+      const coverPresetEl = document.getElementById('cover-preset');
+
+      const tabWrite = document.getElementById('tab-write');
+      const tabPreview = document.getElementById('tab-preview');
+      const bodyPreview = document.getElementById('body-preview');
+
+      let activeToken = '';
+      let uploadedImageBase64 = '';
+      let uploadedImageName = '';
+
+      // 오늘 날짜 기본값 설정
+      if (dateEl) {
+        dateEl.value = new Date().toISOString().slice(0, 10);
+      }
+
+      // UTF-8 문자열 -> Base64 변환
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      // 슬러그 입력 자동 정리
+      slugEl?.addEventListener('input', () => {
+        slugEl.value = slugEl.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+      });
+
+      // 커버 이미지 모드 전환
+      document.querySelectorAll('input[name="cover-mode"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          const mode = e.target.value;
+          coverUploadBox?.classList.toggle('hidden', mode !== 'upload');
+          coverPresetBox?.classList.toggle('hidden', mode !== 'preset');
+        });
+      });
+
+      // 이미지 파일 선택 시 Base64 읽기 및 미리보기
+      coverFileEl?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) {
+          uploadedImageBase64 = '';
+          uploadedImageName = '';
+          coverPreviewEl?.classList.add('hidden');
+          return;
+        }
+        uploadedImageName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, '-');
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          if (coverPreviewEl) {
+            coverPreviewEl.src = result;
+            coverPreviewEl.classList.remove('hidden');
+          }
+          uploadedImageBase64 = result.split(',')[1] || '';
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // 마크다운 간단 미리보기 전환
+      function renderSimpleMarkdown(md) {
+        const escaped = md
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        return escaped
+          .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+          .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+          .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n\n+/g, '</p><p>')
+          .replace(/^/, '<p>')
+          .replace(/$/, '</p>');
+      }
+
+      tabWrite?.addEventListener('click', () => {
+        bodyEl?.classList.remove('hidden');
+        bodyPreview?.classList.add('hidden');
+        tabWrite.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-stone-700 font-semibold text-stone-900 dark:text-stone-100 shadow-2xs cursor-pointer';
+        tabPreview.className = 'px-2.5 py-1 rounded-md text-stone-500 dark:text-stone-400 cursor-pointer';
+      });
+
+      tabPreview?.addEventListener('click', () => {
+        if (bodyPreview && bodyEl) {
+          bodyPreview.innerHTML = renderSimpleMarkdown(bodyEl.value || '작성된 본문이 없습니다.');
+        }
+        bodyEl?.classList.add('hidden');
+        bodyPreview?.classList.remove('hidden');
+        tabPreview.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-stone-700 font-semibold text-stone-900 dark:text-stone-100 shadow-2xs cursor-pointer';
+        tabWrite.className = 'px-2.5 py-1 rounded-md text-stone-500 dark:text-stone-400 cursor-pointer';
+      });
+
+      // GitHub 토큰으로 저장소 쓰기 권한 검증
+      async function verifyToken(token) {
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+        };
+
+        const [repoRes, userRes] = await Promise.all([
+          fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`, { headers }),
+          fetch('https://api.github.com/user', { headers }),
+        ]);
+
+        if (!repoRes.ok || !userRes.ok) {
+          throw new Error('유효하지 않은 토큰이거나 저장소에 접근할 수 없습니다.');
+        }
+
+        const repoData = await repoRes.json();
+        const userData = await userRes.json();
+
+        if (!repoData.permissions?.push) {
+          throw new Error('이 저장소(web-blog2)에 대한 쓰기(Contents: Read and write) 권한이 없는 토큰입니다.');
+        }
+
+        return userData;
+      }
+
+      function showEditor(user) {
+        authPanel?.classList.add('hidden');
+        editorPanel?.classList.remove('hidden');
+        if (ghUsername) ghUsername.textContent = `@${user.login}`;
+        if (ghAvatar && user.avatar_url) {
+          ghAvatar.src = user.avatar_url;
+          ghAvatar.classList.remove('hidden');
+        }
+      }
+
+      function showAuthError(msg) {
+        if (authError) {
+          authError.textContent = msg;
+          authError.classList.remove('hidden');
+        }
+      }
+
+      // 페이지 로드 시 저장된 토큰 자동 확인
+      const savedToken = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+      if (savedToken) {
+        verifyToken(savedToken)
+          .then((user) => {
+            activeToken = savedToken;
+            showEditor(user);
+          })
+          .catch(() => {
+            localStorage.removeItem(STORAGE_KEY);
+            sessionStorage.removeItem(STORAGE_KEY);
+          });
+      }
+
+      // 인증 폼 제출
+      authForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        authError?.classList.add('hidden');
+        const token = tokenInput?.value.trim() || '';
+        if (!token) return;
+
+        if (authSubmitBtn) {
+          authSubmitBtn.disabled = true;
+          authSubmitBtn.textContent = '권한 확인 중...';
+        }
+
+        try {
+          const user = await verifyToken(token);
+          activeToken = token;
+          if (rememberCheck?.checked) {
+            localStorage.setItem(STORAGE_KEY, token);
+          } else {
+            sessionStorage.setItem(STORAGE_KEY, token);
+          }
+          showEditor(user);
+        } catch (err) {
+          showAuthError(err.message || '인증에 실패했습니다.');
+        } finally {
+          if (authSubmitBtn) {
+            authSubmitBtn.disabled = false;
+            authSubmitBtn.textContent = '본인 인증하기';
+          }
+        }
+      });
+
+      // 로그아웃
+      logoutBtn?.addEventListener('click', () => {
+        activeToken = '';
+        localStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(STORAGE_KEY);
+        if (tokenInput) tokenInput.value = '';
+        editorPanel?.classList.add('hidden');
+        authPanel?.classList.remove('hidden');
+      });
+
+      // 마크다운 문서 생성
+      function buildMarkdown(coverFilename) {
+        const title = (titleEl?.value || '').replace(/"/g, '\\"');
+        const desc = (descEl?.value || '').replace(/"/g, '\\"');
+        const date = dateEl?.value || new Date().toISOString().slice(0, 10);
+        const category = categoryEl?.value || '여행';
+        const tagsArray = (tagsEl?.value || '')
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean);
+        const tagsFormatted = tagsArray.map((t) => `"${t.replace(/"/g, '\\"')}"`).join(', ');
+        const coverAlt = (coverAltEl?.value || title).replace(/"/g, '\\"');
+        const body = bodyEl?.value || '';
+
+        return `---
+title: "${title}"
+description: "${desc}"
+pubDate: ${date}
+category: "${category}"
+tags: [${tagsFormatted}]
+coverImage: "../../assets/covers/${coverFilename}"
+coverAlt: "${coverAlt}"
+---
+
+${body}
+`;
+      }
+
+      // 로컬 .md 다운로드
+      downloadBtn?.addEventListener('click', () => {
+        const slug = slugEl?.value.trim() || 'new-post';
+        const mode = document.querySelector('input[name="cover-mode"]:checked')?.value || 'preset';
+        const coverName =
+          mode === 'upload' && uploadedImageName
+            ? `${slug}-${uploadedImageName}`
+            : coverPresetEl?.value || 'jeju-autumn.svg';
+        const content = buildMarkdown(coverName);
+        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${slug}.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // GitHub Contents API 파일 업로드 헬퍼
+      async function commitFileToGitHub(path, base64Content, message) {
+        const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}`;
+        const headers = {
+          Authorization: `Bearer ${activeToken}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        };
+
+        // 기존 파일 SHA 확인 (덮어쓰기 대비)
+        let existingSha = undefined;
+        const getRes = await fetch(url, { headers });
+        if (getRes.ok) {
+          const existingData = await getRes.json();
+          existingSha = existingData.sha;
+        }
+
+        const payload = {
+          message,
+          content: base64Content,
+          branch: 'main',
+        };
+        if (existingSha) payload.sha = existingSha;
+
+        const putRes = await fetch(url, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(payload),
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || `파일 커밋 실패 (${path})`);
+        }
+        return putRes.json();
+      }
+
+      function setStatus(type, html) {
+        if (!publishStatus) return;
+        publishStatus.className = `p-4 rounded-xl text-sm ${
+          type === 'error'
+            ? 'bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300'
+            : 'bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-200'
+        }`;
+        publishStatus.innerHTML = html;
+        publishStatus.classList.remove('hidden');
+      }
+
+      // GitHub에 카드 발행
+      postForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeToken) return;
+
+        const slug = slugEl?.value.trim() || '';
+        const title = titleEl?.value.trim() || '';
+        const mode = document.querySelector('input[name="cover-mode"]:checked')?.value || 'preset';
+
+        if (!slug) {
+          setStatus('error', 'URL 슬러그(영문 파일명)를 입력해 주세요.');
+          return;
+        }
+        if (mode === 'upload' && !uploadedImageBase64) {
+          setStatus('error', '업로드할 대표 이미지를 선택하거나, "기본 커버 이미지 사용"을 선택해 주세요.');
+          return;
+        }
+
+        if (publishBtn) {
+          publishBtn.disabled = true;
+          publishBtn.textContent = 'GitHub에 커밋 중...';
+        }
+
+        try {
+          let coverFilename = coverPresetEl?.value || 'jeju-autumn.svg';
+
+          if (mode === 'upload' && uploadedImageBase64) {
+            coverFilename = `${slug}-${uploadedImageName}`;
+            await commitFileToGitHub(
+              `src/assets/covers/${coverFilename}`,
+              uploadedImageBase64,
+              `assets: ${title} 대표 이미지 추가`
+            );
+          }
+
+          const markdownContent = buildMarkdown(coverFilename);
+          const mdBase64 = utf8ToBase64(markdownContent);
+          await commitFileToGitHub(
+            `src/content/posts/${slug}.md`,
+            mdBase64,
+            `docs: ${title} 포스트 추가`
+          );
+
+          setStatus(
+            'success',
+            `<strong>발행이 완료되었습니다!</strong><br/>GitHub Actions가 자동으로 사이트를 빌드·배포합니다. (약 1~2분 소요)<br/><a href="https://github.com/${REPO_OWNER}/${REPO_NAME}/actions" target="_blank" rel="noopener" class="underline font-medium mt-1 inline-block">배포 진행 상태 확인하기 →</a>`
+          );
+        } catch (err) {
+          setStatus('error', `발행 중 오류가 발생했습니다: ${err.message}`);
+        } finally {
+          if (publishBtn) {
+            publishBtn.disabled = false;
+            publishBtn.textContent = 'GitHub에 카드 발행하기';
+          }
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

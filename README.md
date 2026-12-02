@@ -14,6 +14,7 @@
 - **클라이언트 정적 검색**: `Pagefind`를 활용한 한국어 제목·본문 키워드 검색 모달 (`Ctrl/Cmd + K`)
 - **이미지 라이트박스 뷰어**: 포스트 내 커버 및 본문 이미지 클릭 시 전체 화면 확대 및 좌우 넘겨보기 지원
 - **소개(About) 페이지**: 프로필 이미지(`assets/jowon.jpg`) WebP 자동 최적화 및 소개 섹션
+- **관리 모드(`/admin`)**: GitHub Personal Access Token(PAT) 본인 인증 후 웹에서 직접 새 카드·이미지 업로드 및 자동 커밋/배포
 - **GitHub Pages 자동 배포**: `main` 브랜치 푸시 시 GitHub Actions를 통한 빌드 및 배포 자동화
 
 ---
@@ -49,6 +50,7 @@ web-blog2/
 │   ├── pages/
 │   │   ├── index.astro         # 메인 포토 그리드 & 필터 페이지
 │   │   ├── about.astro         # 소개 페이지
+│   │   ├── admin.astro         # 소유자 전용 카드 추가(관리 모드) 페이지
 │   │   └── posts/[...slug].astro # 글 상세 페이지
 │   ├── styles/
 │   │   └── global.css          # Tailwind 설정 및 본문 타이포그래피
