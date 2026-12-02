@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import profileImage from '../../assets/jowon.jpg';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout title="소개 — Jowon.log" description="일상과 여행을 기록하는 블로거 조원의 소개 페이지입니다.">
+  <section class="max-w-3xl mx-auto">
+    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-8 pb-10 border-b border-stone-200 dark:border-stone-800">
+      <div class="w-40 h-40 sm:w-48 sm:h-48 shrink-0 rounded-2xl overflow-hidden shadow-md border border-stone-200 dark:border-stone-800">
+        <Image
+          src={profileImage}
+          alt="조원 프로필 사진"
+          class="w-full h-full object-cover"
+          widths={[320, 480]}
+        />
+      </div>
+
+      <div class="text-center sm:text-left">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">
+          About Me
+        </span>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-50">
+          안녕하세요, 조원입니다.
+        </h1>
+        <p class="mt-4 text-stone-600 dark:text-stone-400 leading-relaxed">
+          빠르게 흘러가는 하루 속에서 잠시 멈춰 서서 바라본 풍경과 생각들을 기록합니다.
+          카메라에 담은 여행지의 빛, 아침의 커피 한 잔, 그리고 책상 앞에서 정리한 에세이를 이곳에 차곡차곡 모으고 있습니다.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800">
+        <h2 class="font-bold text-stone-900 dark:text-stone-50">여행과 사진</h2>
+        <p class="mt-2 text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+          낯선 골목을 천천히 걸으며 마주치는 계절의 색감과 분위기를 기록하는 것을 좋아합니다.
+        </p>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800">
+        <h2 class="font-bold text-stone-900 dark:text-stone-50">소소한 일상</h2>
+        <p class="mt-2 text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+          핸드드립 커피, 산책, 좋아하는 음악 등 평범한 하루를 단단하게 만드는 루틴을 나눕니다.
+        </p>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800">
+        <h2 class="font-bold text-stone-900 dark:text-stone-50">천천히 쓰는 글</h2>
+        <p class="mt-2 text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+          짧은 휘발성 기록보다 시간이 지나도 다시 꺼내 읽을 수 있는 글쓰기를 지향합니다.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-10 text-center">
+      <a
+        href={withBase('/')}
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-medium hover:opacity-90 transition-opacity"
+      >
+        기록 보러 가기 →
+      </a>
+    </div>
+  </section>
+</BaseLayout>

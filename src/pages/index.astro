@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+
+const allPosts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categories = ['전체', '여행', '일상', '에세이'];
+const allTags = Array.from(new Set(allPosts.flatMap((p) => p.data.tags))).sort();
+---
+
+<BaseLayout title="Jowon.log — 일상과 여행의 기록">
+  <!-- 히어로 헤더 -->
+  <section class="mb-10 sm:mb-14">
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-stone-50">
+      일상과 여행, 그리고 사소한 기록들
+    </h1>
+    <p class="mt-3 text-base sm:text-lg text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
+      스쳐 지나가는 계절의 빛과 여행지의 공기, 하루를 살아가며 건져 올린 생각들을 사진과 글로 차분히 담아둡니다.
+    </p>
+  </section>
+
+  <!-- 카테고리 & 태그 필터 바 -->
+  <section class="mb-8 space-y-4">
+    <div class="flex flex-wrap items-center gap-2" id="category-filters">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          data-filter-category={cat}
+          class={`category-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all cursor-pointer ${
+            idx === 0
+              ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-xs'
+              : 'bg-stone-200/70 text-stone-700 hover:bg-stone-300/70 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700'
+          }`}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    {allTags.length > 0 && (
+      <div class="flex flex-wrap items-center gap-1.5 text-xs" id="tag-filters">
+        <span class="text-stone-400 dark:text-stone-500 mr-1">태그:</span>
+        {allTags.map((tag) => (
+          <button
+            type="button"
+            data-filter-tag={tag}
+            class="tag-btn px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 hover:border-amber-500 dark:hover:border-amber-400 transition-colors cursor-pointer"
+          >
+            #{tag}
+          </button>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <!-- 비주얼 포토 그리드 -->
+  <section
+    id="posts-grid"
+    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"
+  >
+    {allPosts.map((post) => (
+      <PostCard post={post} />
+    ))}
+  </section>
+
+  <p
+    id="empty-filter-msg"
+    class="hidden py-16 text-center text-stone-500 dark:text-stone-400"
+  >
+    선택한 조건에 해당하는 글이 없습니다.
+  </p>
+
+  <script is:inline>
+    (function () {
+      const catBtns = document.querySelectorAll('.category-btn');
+      const tagBtns = document.querySelectorAll('.tag-btn');
+      const cards = document.querySelectorAll('.post-card');
+      const emptyMsg = document.getElementById('empty-filter-msg');
+
+      let activeCategory = '전체';
+      let activeTag = null;
+
+      function applyFilters() {
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const cardCat = card.getAttribute('data-category');
+          const cardTags = (card.getAttribute('data-tags') || '').split(',');
+
+          const matchCat = activeCategory === '전체' || cardCat === activeCategory;
+          const matchTag = !activeTag || cardTags.includes(activeTag);
+
+          if (matchCat && matchTag) {
+            card.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        if (emptyMsg) {
+          emptyMsg.classList.toggle('hidden', visibleCount > 0);
+        }
+      }
+
+      catBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-filter-category') || '전체';
+          catBtns.forEach((b) => {
+            const isSelected = b === btn;
+            b.className = `category-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all cursor-pointer ${
+              isSelected
+                ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-xs'
+                : 'bg-stone-200/70 text-stone-700 hover:bg-stone-300/70 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700'
+            }`;
+          });
+          applyFilters();
+        });
+      });
+
+      tagBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clickedTag = btn.getAttribute('data-filter-tag');
+          activeTag = activeTag === clickedTag ? null : clickedTag;
+
+          tagBtns.forEach((b) => {
+            const isSelected = b.getAttribute('data-filter-tag') === activeTag;
+            b.classList.toggle('bg-amber-100', isSelected);
+            b.classList.toggle('dark:bg-amber-950/60', isSelected);
+            b.classList.toggle('border-amber-500', isSelected);
+            b.classList.toggle('text-amber-800', isSelected);
+            b.classList.toggle('dark:text-amber-300', isSelected);
+          });
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

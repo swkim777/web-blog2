@@ -1,0 +1,106 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { formatDate, withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content } = await render(post);
+const { title, description, pubDate, category, tags, coverImage, coverAlt } = post.data;
+---
+
+<BaseLayout title={`${title} — Jowon.log`} description={description}>
+  <article class="max-w-3xl mx-auto" data-pagefind-body>
+    <!-- 글 헤더 -->
+    <header class="mb-8 sm:mb-10">
+      <div class="flex items-center gap-3 text-sm text-stone-500 dark:text-stone-400">
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-semibold text-xs">
+          {category}
+        </span>
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      </div>
+
+      <h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-stone-50 leading-tight">
+        {title}
+      </h1>
+
+      <p class="mt-3 text-base sm:text-lg text-stone-600 dark:text-stone-400 leading-relaxed">
+        {description}
+      </p>
+
+      {tags.length > 0 && (
+        <div class="mt-5 flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <span class="px-2.5 py-1 text-xs rounded-md bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <!-- 대표 커버 이미지 (라이트박스 지원) -->
+    <figure class="mb-10">
+      <Image
+        src={coverImage}
+        alt={coverAlt || title}
+        data-lightbox-target
+        class="w-full rounded-2xl shadow-md object-cover max-h-[540px]"
+        widths={[640, 1200]}
+        sizes="(max-width: 768px) 100vw, 768px"
+      />
+    </figure>
+
+    <!-- 마크다운 본문 -->
+    <div class="prose-blog">
+      <Content />
+    </div>
+
+    <!-- 이전/다음 글 네비게이션 -->
+    <nav class="mt-14 pt-8 border-t border-stone-200 dark:border-stone-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {prevPost ? (
+        <a
+          href={withBase(`/posts/${prevPost.id}/`)}
+          class="group p-4 rounded-xl border border-stone-200 dark:border-stone-800 hover:border-amber-500 dark:hover:border-amber-400 transition-colors"
+        >
+          <span class="text-xs text-stone-400 dark:text-stone-500">← 이전 글</span>
+          <p class="mt-1 font-semibold text-stone-800 dark:text-stone-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 line-clamp-1">
+            {prevPost.data.title}
+          </p>
+        </a>
+      ) : (
+        <div></div>
+      )}
+
+      {nextPost && (
+        <a
+          href={withBase(`/posts/${nextPost.id}/`)}
+          class="group p-4 rounded-xl border border-stone-200 dark:border-stone-800 hover:border-amber-500 dark:hover:border-amber-400 transition-colors text-right"
+        >
+          <span class="text-xs text-stone-400 dark:text-stone-500">다음 글 →</span>
+          <p class="mt-1 font-semibold text-stone-800 dark:text-stone-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 line-clamp-1">
+            {nextPost.data.title}
+          </p>
+        </a>
+      )}
+    </nav>
+  </article>
+
+  <Lightbox />
+</BaseLayout>

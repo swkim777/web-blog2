@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-stone-50 text-stone-900 antialiased transition-colors duration-200 dark:bg-stone-950 dark:text-stone-100;
+  }
+}
+
+/* 포스트 본문(Prose) 타이포그래피 스타일 */
+.prose-blog {
+  @apply text-stone-800 dark:text-stone-200 leading-relaxed text-[1.0625rem];
+}
+
+.prose-blog h2 {
+  @apply text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-50 mt-10 mb-4;
+}
+
+.prose-blog h3 {
+  @apply text-xl font-semibold text-stone-900 dark:text-stone-100 mt-8 mb-3;
+}
+
+.prose-blog p {
+  @apply my-5 leading-8;
+}
+
+.prose-blog ul {
+  @apply list-disc pl-6 my-5 space-y-2;
+}
+
+.prose-blog ol {
+  @apply list-decimal pl-6 my-5 space-y-2;
+}
+
+.prose-blog blockquote {
+  @apply border-l-4 border-stone-300 dark:border-stone-700 pl-4 italic text-stone-600 dark:text-stone-400 my-6;
+}
+
+.prose-blog img {
+  @apply rounded-xl my-8 w-full h-auto cursor-zoom-in shadow-sm transition-transform duration-200 hover:brightness-[0.98];
+}
+
+.prose-blog a {
+  @apply underline decoration-stone-400 underline-offset-4 hover:text-stone-600 dark:hover:text-stone-300;
+}
+
+.prose-blog hr {
+  @apply border-stone-200 dark:border-stone-800 my-10;
+}
