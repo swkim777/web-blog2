@@ -449,6 +449,10 @@ import { withBase } from '../utils/url';
         const repoData = await repoRes.json();
         const userData = await userRes.json();
 
+        if (!userData.login || userData.login.toLowerCase() !== REPO_OWNER.toLowerCase()) {
+          throw new Error('접근이 안됩니다');
+        }
+
         if (!repoData.permissions?.push) {
           throw new Error('이 저장소(web-blog2)에 대한 쓰기(Contents: Read and write) 권한이 없는 토큰입니다.');
         }
@@ -509,7 +513,9 @@ import { withBase } from '../utils/url';
           }
           showEditor(user);
         } catch (err) {
-          showAuthError(err.message || '인증에 실패했습니다.');
+          const msg = err.message || '접근이 안됩니다';
+          showAuthError(msg);
+          alert(msg === '접근이 안됩니다' ? '접근이 안됩니다' : `접근이 안됩니다\n(${msg})`);
         } finally {
           if (authSubmitBtn) {
             authSubmitBtn.disabled = false;
