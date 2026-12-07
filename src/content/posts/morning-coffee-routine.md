@@ -4,8 +4,8 @@ description: "하루를 시작하기 전 15분, 원두를 갈고 물을 내리�
 pubDate: 2026-11-24
 category: "일상"
 tags: ["커피", "아침루틴", "일상", "홈카페"]
-coverImage: "../../assets/covers/morning-coffee.svg"
-coverAlt: "따뜻한 김이 피어오르는 모닝 커피 일러스트"
+coverImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Manual_drip_%28pour-over%29_coffee.jpg/1280px-Manual_drip_%28pour-over%29_coffee.jpg"
+coverAlt: "아침에 내리는 핸드드립 푸어오버 커피"
 ---
 
 알람이 울리고 창문을 열어 찬 공기를 한 번 들이마신 뒤, 가장 먼저 하는 일은 주전자에 물을 올리는 것입니다. 물이 끓기를 기다리는 짧은 시간 동안 오늘 하루의 일정을 머릿속으로 천천히 그려봅니다.

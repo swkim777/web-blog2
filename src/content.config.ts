@@ -10,7 +10,7 @@ const posts = defineCollection({
       pubDate: z.coerce.date(),
       category: z.enum(['일상', '여행', '에세이']),
       tags: z.array(z.string()).default([]),
-      coverImage: image(),
+      coverImage: z.union([image(), z.string().url()]),
       coverAlt: z.string().default('블로그 포스트 대표 이미지'),
     }),
 });

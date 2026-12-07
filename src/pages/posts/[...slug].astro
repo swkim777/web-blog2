@@ -57,14 +57,23 @@ const { title, description, pubDate, category, tags, coverImage, coverAlt } = po
 
     <!-- 대표 커버 이미지 (라이트박스 지원) -->
     <figure class="mb-10">
-      <Image
-        src={coverImage}
-        alt={coverAlt || title}
-        data-lightbox-target
-        class="w-full rounded-2xl shadow-md object-cover max-h-[540px]"
-        widths={[640, 1200]}
-        sizes="(max-width: 768px) 100vw, 768px"
-      />
+      {typeof coverImage === 'string' ? (
+        <img
+          src={coverImage}
+          alt={coverAlt || title}
+          data-lightbox-target
+          class="w-full rounded-2xl shadow-md object-cover max-h-[540px]"
+        />
+      ) : (
+        <Image
+          src={coverImage}
+          alt={coverAlt || title}
+          data-lightbox-target
+          class="w-full rounded-2xl shadow-md object-cover max-h-[540px]"
+          widths={[640, 1200]}
+          sizes="(max-width: 768px) 100vw, 768px"
+        />
+      )}
     </figure>
 
     <!-- 마크다운 본문 -->

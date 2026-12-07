@@ -4,8 +4,8 @@ description: "SNS의 짧은 피드 대신, 나만의 공간에 사진과 글을 
 pubDate: 2026-12-01
 category: "에세이"
 tags: ["에세이", "글쓰기", "기록", "블로그"]
-coverImage: "../../assets/covers/slow-records.svg"
-coverAlt: "종이 위에 차분히 써 내려간 기록 일러스트"
+coverImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/A_journal_writing_book.jpg/1280px-A_journal_writing_book.jpg"
+coverAlt: "차분히 기록을 남기는 아날로그 저널 노트"
 ---
 
 하루에도 수많은 사진과 글이 타임라인을 스쳐 지나갑니다. 찍어둔 사진은 늘어만 가는데, 정작 그날의 기분과 공기를 온전히 기억하는 일은 점점 줄어드는 것 같았습니다.

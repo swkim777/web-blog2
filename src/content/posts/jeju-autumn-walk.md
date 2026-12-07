@@ -4,8 +4,8 @@ description: "노을이 내려앉기 시작하는 협재에서 애월 해안까�
 pubDate: 2026-11-18
 category: "여행"
 tags: ["제주도", "가을여행", "산책", "사진기록"]
-coverImage: "../../assets/covers/jeju-autumn.svg"
-coverAlt: "가을 노을빛이 비치는 제주 바다 일러스트"
+coverImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Aewol_in_Jeju_island.jpg/1280px-Aewol_in_Jeju_island.jpg"
+coverAlt: "제주 애월 서쪽 해안 풍경"
 ---
 
 늦가을의 제주는 여름의 북적임이 한풀 꺾이고 바람이 선선해져 걷기에 더할 나위 없이 좋았습니다. 오후 네 시쯤 해안도로에 들어서자 수평선 너머로 주황빛이 천천히 번지기 시작했습니다.

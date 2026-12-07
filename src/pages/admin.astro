@@ -18,7 +18,7 @@ const serializedPosts = posts.map((p) => ({
   category: p.data.category,
   tags: p.data.tags,
   coverAlt: p.data.coverAlt,
-  coverSrc: p.data.coverImage.src,
+  coverSrc: typeof p.data.coverImage === 'string' ? p.data.coverImage : p.data.coverImage.src,
 }));
 ---
 
@@ -164,7 +164,7 @@ const serializedPosts = posts.map((p) => ({
               class="admin-card-item group flex items-center gap-4 p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-amber-500 dark:hover:border-amber-400 text-left transition-all shadow-2xs hover:shadow-sm cursor-pointer"
             >
               <img
-                src={post.data.coverImage.src}
+                src={typeof post.data.coverImage === 'string' ? post.data.coverImage : post.data.coverImage.src}
                 alt={post.data.coverAlt || post.data.title}
                 class="w-20 h-20 rounded-xl object-cover shrink-0 bg-stone-100 dark:bg-stone-800"
               />
